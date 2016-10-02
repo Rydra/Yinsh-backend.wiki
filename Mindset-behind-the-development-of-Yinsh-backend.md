@@ -1,5 +1,3 @@
-Welcome to the Yinsh-backend wiki!
-
 # Mindset behind the development of Yinsh-backend
 
 One day while walking through the streets, I found a board game shop. Board games are one of my favorite hobbies, so I decided to enter just to peek a little. One of my surprises was finding in there Yinsh, a game I'd been hunting for long and highly praised as one of the best abstract games out there. So I bought it, played it... and damn I loved it!
