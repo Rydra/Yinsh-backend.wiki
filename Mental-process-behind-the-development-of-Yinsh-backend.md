@@ -23,12 +23,12 @@ With the main identities identified, I could start implementing my Domain model 
 
 Before breaking down the process and design evolution I made to the code, I want to refer to a very interesting post I found explaining a method about [how to develop complex algorithms](https://simpleprogrammer.com/2011/01/08/solving-problems-breaking-it-down/). We could summarize the method to the following steps:
 
-1- Read the problem completely twice.
-2- Solve the problem manually with 3 sets of sample data.
-3- Optimize the manual steps.
-4- Write the manual steps as comments or pseudo-code.
-5- Replace the comments or pseudo-code with real code.
-6- Optimize the real code.
+1. Read the problem completely twice.
+2. Solve the problem manually with 3 sets of sample data.
+3. Optimize the manual steps.
+4. Write the manual steps as comments or pseudo-code.
+5. Replace the comments or pseudo-code with real code.
+6. Optimize the real code.
 
 First off, the board. I had to understand and figure out how the intersections and the board relate to each other and how to represent this relationship (Read my problem). At first, given how cool hexagons are and the "hexagonish" shape of the Yinsh board I thought an hexagon-grid structure could help. So I read about [hexagon grid](http://www.redblobgames.com/grids/hexagons/implementation.html). However, if you take a look at a [Yinsh board](http://www.gipf.com/yinsh/notations/images/yinsh-schema-1.gif) you'll find it does not have a regular hexagonal shape, it has a quite weird shape. Even some coordinates like A1 do not exist in the board. There are 11 letters in one coordinate and 11 numbers in the other one, but only 85 intersections, far from 11*11 = 121. I thought then of trying to represent them in a matrix, but it will be hard enough.
 
@@ -49,18 +49,18 @@ Doing some retrospective, I did all of this inside out. Developing this stuff wi
 
 Then let's come up with understanding of the Business requirements according to the rules of Yinsh:
 
-1- Players take turns to do actions
-2- The game is split in two phases. In the first phase you can only place Rings in intersections until you run out of them. In the second phase, you place tokens and move the rings until the end.
-3- You can only place tokens in positions with a ring, then you need to move the ring. Move is restricted to several positions according to rules.
-4- When moving the Ring, every jumped token must be flipped (color swapped)
-5- Once a move is completed, we need to check the board to check if any Five in a Row occurred.
-6- If it occurred, we need to remove those tokens that conform a five in a row and score 1 row for the corresponding player (according to the color of the token player).
-7- After scoring, we need to check win conditions (any player >= 3 rows)
+1. Players take turns to do actions
+2. The game is split in two phases. In the first phase you can only place Rings in intersections until you run out of them. In the second phase, you place tokens and move the rings until the end.
+3. You can only place tokens in positions with a ring, then you need to move the ring. Move is restricted to several positions according to rules.
+4. When moving the Ring, every jumped token must be flipped (color swapped)
+5. Once a move is completed, we need to check the board to check if any Five in a Row occurred.
+6. If it occurred, we need to remove those tokens that conform a five in a row and score 1 row for the corresponding player (according to the color of the token player).
+7. After scoring, we need to check win conditions (any player >= 3 rows)
 
 Here I want to focus on the two most complex and interesting requirements: **3** and **5**, that comprise:
 
-1- finding which are the valid positions that a Ring can move
-2- finding any five in a rows.
+1. finding which are the valid positions that a Ring can move
+2. finding any five in a rows.
 
 #### Find valid moves algorithm
 
@@ -73,12 +73,12 @@ For the algorithm of finding which are the valid positions that a Ring can move,
 
 With these restrictions, I implemented an algorithm that find the valid positions a ring can move to. The pseudocode would run as follows:
 
-1- Iterate over every possible direction (checking first if it is valid) and for every next intersection that you land:
-   1.1- If it is an empty intersection, we can add it to the list of valid moves.
-   1.2- After the previous check, we need to test several conditions on the new intersection:
-       1.2.1- If the intersection is Empty, recurse over that new intersection, but only on the direction but we have been following, and add any found valid moves to the list of valid moves.
-       1.2.2- If the intersection is Empty but we have jumped, or there's a Ring, we need to stop following that direction
-       1.2.3- If the intersection is Filled with a Token, follow that direction, mark the next ongoing recursions in that direction as "jumping", and add any found valid moves to the list of valid moves.
+1. Iterate over every possible direction (checking first if it is valid) and for every next intersection that you land:
+   1.1. If it is an empty intersection, we can add it to the list of valid moves.
+   1.2. After the previous check, we need to test several conditions on the new intersection:
+       1.2.1. If the intersection is Empty, recurse over that new intersection, but only on the direction but we have been following, and add any found valid moves to the list of valid moves.
+       1.2.2. If the intersection is Empty but we have jumped, or there's a Ring, we need to stop following that direction
+       1.2.3. If the intersection is Filled with a Token, follow that direction, mark the next ongoing recursions in that direction as "jumping", and add any found valid moves to the list of valid moves.
 
 I implemented this and after several tests, I could check that this worked. However I really like to view my algorithms in a 180º view, and think about this kind of problem. In fact, this is a search problem (we need to search possible moves (solutions) in a space). More specifically, an **uninformed search problem**. And for that, I thought BFS algorithm (Breadth-First search) could work.
 
@@ -96,9 +96,9 @@ With these, I could apply a regular BFS algorithm and obtain the same solution a
 #### Detecting five-in-a-row in a board
 
 For the algorithm of detecting five in a row in a board:
-1- Iterate over every intersection with a Token, ~~and every direction~~ and the three orthogonal directions (Top, TopLeft, TopRight) (I striked the every direction because that was my first approach, then after giving it a heads up I found out I could optimize it).
-2- Detect if a five in a row exists from that intersection and that direction (check the next five intersections and if there are five consecutive tokens of the same color.
-3- If found, we add it to the solution and we need to add the opposite direction to a list of ignore directions for the intersections that comprise the solution.
-4- BONUS: Optimization: For every direction that we have followed and we haven't found anything, we could store a list of the analyzed tokens. Those tokens for that given direction are not worth to analyze again, so we can store them in a ignore list to save some processing.
+1. Iterate over every intersection with a Token, ~~and every direction~~ and the three orthogonal directions (Top, TopLeft, TopRight) (I striked the every direction because that was my first approach, then after giving it a heads up I found out I could optimize it).
+2. Detect if a five in a row exists from that intersection and that direction (check the next five intersections and if there are five consecutive tokens of the same color.
+3. If found, we add it to the solution and we need to add the opposite direction to a list of ignore directions for the intersections that comprise the solution.
+4. BONUS: Optimization: For every direction that we have followed and we haven't found anything, we could store a list of the analyzed tokens. Those tokens for that given direction are not worth to analyze again, so we can store them in a ignore list to save some processing.
 
 This way I could provide make an implementation of detecting a five in a row. See how I evolved the design of my implementation to make it easier to understand and more performant.
