@@ -74,10 +74,15 @@ For the algorithm of finding which are the valid positions that a Ring can move,
 With these restrictions, I implemented an algorithm that find the valid positions a ring can move to. The pseudocode would run as follows:
 
 1. Iterate over every possible direction (checking first if it is valid) and for every next intersection that you land:
+
    1.1. If it is an empty intersection, we can add it to the list of valid moves.
+
    1.2. After the previous check, we need to test several conditions on the new intersection:
+
        1.2.1. If the intersection is Empty, recurse over that new intersection, but only on the direction but we have been following, and add any found valid moves to the list of valid moves.
+
        1.2.2. If the intersection is Empty but we have jumped, or there's a Ring, we need to stop following that direction
+
        1.2.3. If the intersection is Filled with a Token, follow that direction, mark the next ongoing recursions in that direction as "jumping", and add any found valid moves to the list of valid moves.
 
 I implemented this and after several tests, I could check that this worked. However I really like to view my algorithms in a 180º view, and think about this kind of problem. In fact, this is a search problem (we need to search possible moves (solutions) in a space). More specifically, an **uninformed search problem**. And for that, I thought BFS algorithm (Breadth-First search) could work.
