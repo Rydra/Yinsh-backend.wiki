@@ -75,7 +75,8 @@ The main building blocks of a BFS algorithm are the following:
 With these, we can apply a regular BFS algorithm and obtain the same solution as my first algorithm, but using a more generic approach. Both algorithms work and have the same performance, BFS is cleaner and generic to me, but the intuitive one can be more universally understood. You can implement BFS functionally, but usually you will find imperative implementations more commonly. I find functional approaches are more robust and easier to follow.
 
 For the algorithm of detecting five in a row in a board:
-1- Iterate over every intersection with a Token, and every direction
+1- Iterate over every intersection with a Token, ~~and every direction~~ and the three orthogonal directions (Top, TopLeft, TopRight)
 2- Detect if a five in a row exists from that intersection and that direction (check the next five intersections and if there are five consecutive tokens of the same color.
 3- If found, we add it to the solution and we need to add the opposite direction to a list of ignore directions for the intersections that comprise the solution.
+4- Optimization: For every direction that we have followed and we haven't found anything, we could store a list of the analyzed tokens. Those tokens for that given direction are not worth to analyze again, so we can store them in a ignore list to save some processing.
 
